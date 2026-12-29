@@ -9,7 +9,7 @@ const {
   ITEM_CHARS, ITEM_COLORS, POWER_TICKS,
 } = require('../config');
 const { WEAPONS } = require('./weapons');
-const { stageData } = require('../story/stages');
+const { STAGES, stageData } = require('../story/stages');
 const net = require('../net/net');
 
 const ENEMY_CHARS = new Set(Object.values(ENEMY_TYPES).map((t) => t.ch));

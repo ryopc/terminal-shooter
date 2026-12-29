@@ -22,8 +22,8 @@
 /** [1] Cluster ID（あなたのクラスターID） */
 const DEFAULT_CLUSTER = 'free.blr2';
 
-/** [2] API Key（あなたのAPIキー） */
-const DEFAULT_API_KEY = 'mrNnn0dxKqc4shXNVblyOTgxoIkxu6CcxjVILcvg';
+/** [2] API Key（あなたのAPIキー。ゲーム内 [C] 設定 または ~/.nova-net.json で設定） */
+const DEFAULT_API_KEY = '';
 
 // ────────────────────────────────────────────────
 // ▼ 以下は通常編集不要

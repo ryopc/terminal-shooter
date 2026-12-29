@@ -61,6 +61,9 @@ function newState() {
     stageClear: false,
     extraNext: EXTRA_LIFE_SCORE,
     runStats: { kills: 0, bosses: 0, maxStage: 1 },
+    // 3Dモード用フラグ
+    render3D: false,         // true: 3Dモード, false: 2Dモード
+    playerAngle: 0,          // プレイヤーの視線角度（度）
   };
   applySize(E);
   return E;
@@ -111,6 +114,8 @@ function startStage(E, stage) {
   E.wave = -1;
   E.wavePool = [];
   E.spawnTick = 0;
+  // 3Dモードの初期化
+  E.playerAngle = 0; // 初期角度を0度（右向き）に設定
   startWave(E, 0);
 }
 
@@ -413,7 +418,7 @@ function update(E) {
   }
 
   // ── スコアに応じたエクストラライフ ──
-  if (E.score >= E.extraNext) {
+  if (E.score >= E.extraNext && E.lives < MAX_LIVES) {
     E.lives++;
     E.extraNext += EXTRA_LIFE_SCORE;
   }

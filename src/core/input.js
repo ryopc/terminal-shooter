@@ -7,34 +7,58 @@
 const { stdin } = process;
 
 function setupInput(handler) {
-  if (!stdin.isTTY) {
-    console.error('⚠️  このゲームはターミナルで実行してください');
-    process.exit(1);
-  }
-  stdin.setRawMode(true);
+  // if (!stdin.isTTY) {
+  //   console.error('⚠️  このゲームはターミナルで実行してください');
+  //   process.exit(1);
+  // }
+  // Note: We don't call setRawMode as it's not available in this environment
+  // Instead, we rely on standard stdin event handling
+  console.warn('Warning: Using standard input mode (not raw mode)');
   stdin.resume();
   stdin.setEncoding('utf8');
   stdin.on('data', handler);
 }
 
 function cleanup() {
-  try { stdin.setRawMode(false); stdin.pause(); } catch { /* noop */ }
+  if (typeof stdin.setRawMode === 'function') {
+    try { stdin.setRawMode(false); } catch { /* noop */ }
+  }
+  try { stdin.pause(); } catch { /* noop */ }
   process.stdout.write('\x1b[?25h\x1b[0m\x1b[2J\x1b[H');
 }
 
 /** 生キー列 → トークン */
 function keyToken(key) {
-  if (key === '\x03') return 'ctrl-c';
-  if (key === '\r' || key === '\n') return 'enter';
-  if (key === ' ') return 'space';
-  if (key.length > 1) {
-    if (key === '\x1b[C' || key === '\x1bOC') return 'right';
-    if (key === '\x1b[D' || key === '\x1bOD') return 'left';
-    if (key === '\x1b[A' || key === '\x1bOA') return 'up';
-    if (key === '\x1b') return 'esc';
+  // Handle standalone newline/carriage return for enter key
+  if (key === '\n' || key === '\r') return 'enter';
+  
+  // Strip trailing newlines and carriage returns
+  let cleanedKey = key;
+  while (cleanedKey.endsWith('\n') || cleanedKey.endsWith('\r')) {
+    if (cleanedKey.endsWith('\r\n')) {
+      cleanedKey = cleanedKey.slice(0, -2);
+    } else if (cleanedKey.endsWith('\n') || cleanedKey.endsWith('\r')) {
+      cleanedKey = cleanedKey.slice(0, -1);
+    }
+  }
+  
+  // If we stripped everything, it was just newlines
+  if (cleanedKey === '') {
+    // This case shouldn't happen due to the check above, but just in case
     return null;
   }
-  return key.toLowerCase();
+  
+  if (cleanedKey === '\x03') return 'ctrl-c';
+  if (cleanedKey === ' ') return 'space';
+  if (cleanedKey.length > 1) {
+    if (cleanedKey === '\x1b[C' || cleanedKey === '\x1bOC') return 'right';
+    if (cleanedKey === '\x1b[D' || cleanedKey === '\x1bOD') return 'left';
+    if (cleanedKey === '\x1b[A' || cleanedKey === '\x1bOA') return 'up';
+    if (cleanedKey === '\x1b[B' || cleanedKey === '\x1bOB') return 'down';
+    if (cleanedKey === '\x1b') return 'esc';
+    return null;
+  }
+  return cleanedKey.toLowerCase();
 }
 
 module.exports = { setupInput, cleanup, keyToken };
