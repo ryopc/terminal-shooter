@@ -22,6 +22,7 @@ const {
 const engine = require('./core/engine');
 const { fireWeapon, WEAPONS } = require('./core/weapons');
 const renderer = require('./core/renderer');
+const renderer3d = require('./core/renderer3d');
 const { setupInput, cleanup, keyToken } = require('./core/input');
 const { INTROS, ENDING } = require('./story/dialogue');
 const { STAGES } = require('./story/stages');
@@ -222,14 +223,22 @@ function handleKey(raw) {
 
   switch (E.mode) {
 case 'menu':
-       if (t === 's' || t === 'enter' || t === 'space') newGame();
-       else if (t === 'n') E.mode = 'lobby';
-       else if (t === 'h') E.mode = 'help';
-       else if (t === 'l') E.sizeMode = E.sizeMode === 'large' ? 'normal' : 'large'; // 大画面モード切替
-       else if (t === 'v') startSurvival(); // サバイバルモード
-       else if (t === 't') startTimeAttack(); // タイムアタックモード
-       else if (t === 'q') quit();
-       break;
+        if (t === 's' || t === 'enter' || t === 'space') {
+          newGame();
+        } else if (t === 'n') {
+          E.mode = 'lobby';
+        } else if (t === 'h') {
+          E.mode = 'help';
+        } else if (t === 'l') {
+          E.sizeMode = E.sizeMode === 'large' ? 'normal' : 'large'; // 大画面モード切替
+        } else if (t === 'v') {
+          startSurvival(); // サバイバルモード
+        } else if (t === 't') {
+          startTimeAttack(); // タイムアタックモード
+        } else if (t === 'q') {
+          quit();
+        }
+        break;
 
     case 'help':
       if (t === 'space' || t === 'enter' || t === 'q' || t === 'esc') toMenu();
@@ -298,49 +307,128 @@ case 'menu':
     }
 
 case 'play':
-     case 'netplay':
-       if (E.paused) {
-         if (t === 'p') E.paused = false;
-         else if (t === 'r') retry();
-         else if (t === 'm') (E.mode === 'netplay' ? backToLobby() : toMenu());
-         else if (t === 'q') quit();
-         break;
-       }
-       switch (t) {
-         case 'left':
-           if (E.mode === 'netplay') {
-             if (E.netMode === 'duel') {
-               // 1v1対戦モード：左右分割での移動制限
-               E.px = Math.max(E.netSide === 'L' ? 1 : E.halfW, E.px - 1);
-             } else if (E.netMode === 'coop') {
-               // 協力モード：フル幅で移動可能
-               E.px = Math.max(1, E.px - 1);
-             }
-           } else {
-             // オフラインモード
-             E.px = Math.max(1, E.px - 1);
-           }
-           break;
-         case 'right':
-           if (E.mode === 'netplay') {
-             if (E.netMode === 'duel') {
-               // 1v1対戦モード：左右分割での移動制限
-               E.px = Math.min(E.netSide === 'L' ? E.halfW - 1 : E.width - 2, E.px + 1);
-             } else if (E.netMode === 'coop') {
-               // 協力モード：フル幅で移動可能
-               E.px = Math.min(E.width - 2, E.px + 1);
-             }
-           } else {
-             // オフラインモード
-             E.px = Math.min(E.width - 2, E.px + 1);
-           }
-           break;
-         case 'up': case 'w': case 'space': fireWeapon(E); break;
-         case 'p': E.paused = true; break;
-         case 'm': if (E.mode === 'netplay') backToLobby(); break;
-         case 'q': quit(); break;
-       }
-       break;
+      case 'netplay':
+        if (E.paused) {
+          if (t === 'p') E.paused = false;
+          else if (t === 'r') retry();
+          else if (t === 'm') (E.mode === 'netplay' ? backToLobby() : toMenu());
+          else if (t === 'q') quit();
+          break;
+        }
+        switch (t) {
+          case 'left':
+            if (E.render3D) {
+              // 3Dモードでは左に旋回（視点変更）
+              E.playerAngle = (E.playerAngle - 3 + 360) % 360;
+            } else {
+              // 2Dモードでは左に移動
+              if (E.mode === 'netplay') {
+                if (E.netMode === 'duel') {
+                  // 1v1対戦モード：左右分割での移動制限
+                  E.px = Math.max(E.netSide === 'L' ? 1 : E.halfW, E.px - 1);
+                } else if (E.netMode === 'coop') {
+                  // 協力モード：フル幅で移動可能
+                  E.px = Math.max(1, E.px - 1);
+                }
+              } else {
+                // オフラインモード
+                E.px = Math.max(1, E.px - 1);
+              }
+            }
+            break;
+          case 'right':
+            if (E.render3D) {
+              // 3Dモードでは右に旋回（視点変更）
+              E.playerAngle = (E.playerAngle + 3) % 360;
+            } else {
+              // 2Dモードでは右に移動
+              if (E.mode === 'netplay') {
+                if (E.netMode === 'duel') {
+                  // 1v1対戦モード：左右分割での移動制限
+                  E.px = Math.min(E.netSide === 'L' ? E.halfW - 1 : E.width - 2, E.px + 1);
+                } else if (E.netMode === 'coop') {
+                  // 協力モード：フル幅で移動可能
+                  E.px = Math.min(E.width - 2, E.px + 1);
+                }
+              } else {
+                // オフラインモード
+                E.px = Math.min(E.width - 2, E.px + 1);
+              }
+            }
+            break;
+          case 'a':
+            if (E.render3D) {
+              // 3Dモードでは左ストラーフ
+              const moveX = -Math.sin(E.playerAngle * Math.PI / 180) * 0.3;
+              const moveY = Math.cos(E.playerAngle * Math.PI / 180) * 0.3;
+              const newPx = E.px + moveX;
+              const newPy = E.py + moveY;
+              // 簡易的な壁判定（画面境界と他のオブジェクトとの衝突）
+              if (newPx >= 1 && newPx < E.width - 1 && newPy >= 1 && newPy < E.height - 1) {
+                E.px = newPx;
+                E.py = newPy;
+              }
+            }
+            break;
+          case 'd':
+            if (E.render3D) {
+              // 3Dモードでは右ストラーフ
+              const moveX = Math.sin(E.playerAngle * Math.PI / 180) * 0.3;
+              const moveY = -Math.cos(E.playerAngle * Math.PI / 180) * 0.3;
+              const newPx = E.px + moveX;
+              const newPy = E.py + moveY;
+              // 簡易的な壁判定（画面境界と他のオブジェクトとの衝突）
+              if (newPx >= 1 && newPx < E.width - 1 && newPy >= 1 && newPy < E.height - 1) {
+                E.px = newPx;
+                E.py = newPy;
+              }
+            }
+            break;
+          case 'up': 
+            if (E.render3D) {
+              // 3Dモードでは前進
+              const moveX = -Math.sin(E.playerAngle * Math.PI / 180) * 0.3;
+              const moveY = -Math.cos(E.playerAngle * Math.PI / 180) * 0.3;
+              const newPx = E.px + moveX;
+              const newPy = E.py + moveY;
+              // 簡易的な壁判定（画面境界と他のオブジェクトとの衝突）
+              if (newPx >= 1 && newPx < E.width - 1 && newPy >= 1 && newPy < E.height - 1) {
+                E.px = newPx;
+                E.py = newPy;
+              }
+            } else {
+              // 2Dモードでは射撃
+              fireWeapon(E);
+            }
+            break;
+          case 'down': case 's':
+            if (E.render3D) {
+              // 3Dモードでは後退
+              const moveX = Math.sin(E.playerAngle * Math.PI / 180) * 0.3;
+              const moveY = Math.cos(E.playerAngle * Math.PI / 180) * 0.3;
+              const newPx = E.px + moveX;
+              const newPy = E.py + moveY;
+              // 簡易的な壁判定（画面境界と他のオブジェクトとの衝突）
+              if (newPx >= 1 && newPx < E.width - 1 && newPy >= 1 && newPy < E.height - 1) {
+                E.px = newPx;
+                E.py = newPy;
+              }
+            }
+            // 2Dモードでは何もしない（後退は通常のシューティングゲームにはないことが多い）
+            break;
+          case 'w': case 'space': 
+            // 2D/3Dモード両方で射撃
+            fireWeapon(E);
+            break;
+          case 'p': E.paused = true; break;
+          case 'm': if (E.mode === 'netplay') backToLobby(); break;
+          case 'q': quit(); break;
+          case 'z': 
+            // 2D/3Dモードを切り替え
+            E.render3D = !E.render3D;
+            break;
+        }
+        break;
 
     case 'clear':
       if (t === 'space' || t === 'enter') nextAfterClear();
@@ -366,14 +454,16 @@ case 'play':
       } else {
         if (t === 'space' || t === 'enter') toMenu();
       }
-      if (t === 'q' || t === 'esc') toMenu();
-      break;
-    }
+if (t === 'q' || t === 'esc') toMenu();
+       break;
   }
-}
+  }
+  }
+ 
+ // ── メインループ ──
+ function tick() {
+    try {
 
-// ── メインループ ──
-function tick() {
   // タイプライター演出
   if (E.mode === 'intro' && E.introState) {
     const IS = E.introState;
@@ -446,28 +536,55 @@ function tick() {
        else stageClearFlow();
      }
      else if (E.over) E.mode = 'over';
-   }
-
+}
+ 
 // 描画
-   switch (E.mode) {
-     case 'menu': menuUI.drawMenu(E); break;
-     case 'help': menuUI.drawHelp(E); break;
-     case 'lobby': netUI.drawLobby(E); break;
-     case 'netconfig': netUI.drawNetConfig(E); break;
-     case 'netwait': netUI.drawWait(E); break;
-     case 'intro': introUI.drawIntro(E); break;
-     case 'play': renderer.renderGame(E); break;
-     case 'netplay': renderer.renderGame(E); break;
-     case 'survival': renderer.renderGame(E); break;
-     case 'timeattack': renderer.renderGame(E); break;
-     case 'clear': clearUI.drawClear(E); break;
-     case 'over': gameoverUI.drawGameOver(E); break;
-     case 'ending': endingUI.drawEnding(E); break;
-   }
+switch (E.mode) {
+      case 'menu': menuUI.drawMenu(E); break;
+      case 'help': menuUI.drawHelp(E); break;
+      case 'lobby': netUI.drawLobby(E); break;
+      case 'netconfig': netUI.drawNetConfig(E); break;
+      case 'netwait': netUI.drawWait(E); break;
+      case 'intro': introUI.drawIntro(E); break;
+      case 'play': 
+        if (E.render3D) {
+          renderer3d.render3DWorld(E);
+        } else {
+          renderer.renderGame(E);
+        }
+        break;
+      case 'netplay': 
+        if (E.render3D) {
+          renderer3d.render3DWorld(E);
+        } else {
+          renderer.renderGame(E);
+        }
+        break;
+      case 'survival': 
+        if (E.render3D) {
+          renderer3d.render3DWorld(E);
+        } else {
+          renderer.renderGame(E);
+        }
+        break;
+      case 'timeattack': 
+        if (E.render3D) {
+          renderer3d.render3DWorld(E);
+        } else {
+          renderer.renderGame(E);
+        }
+        break;
+      case 'clear': clearUI.drawClear(E); break;
+      case 'over': gameoverUI.drawGameOver(E); break;
+      case 'ending': endingUI.drawEnding(E); break;
+}
+} catch (err) {
+      console.error(`ERROR in tick:`, err);
+}
 }
 
 function loadBestSurvivalTime() {
-  try {
+   try {
     const fs = require('fs');
     const data = fs.readFileSync('./survival_best.json', 'utf8');
     return JSON.parse(data).bestTime || 0;
@@ -477,7 +594,7 @@ function loadBestSurvivalTime() {
 }
 
 function saveBestSurvivalTime(time) {
-  try {
+   try {
     const fs = require('fs');
     const data = JSON.stringify({ bestTime: time });
     fs.writeFileSync('./survival_best.json', data, 'utf8');
