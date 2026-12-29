@@ -7,13 +7,11 @@
 const { stdin } = process;
 
 function setupInput(handler) {
-  // if (!stdin.isTTY) {
-  //   console.error('⚠️  このゲームはターミナルで実行してください');
-  //   process.exit(1);
-  // }
-  // Note: We don't call setRawMode as it's not available in this environment
-  // Instead, we rely on standard stdin event handling
-  console.warn('Warning: Using standard input mode (not raw mode)');
+  if (!stdin.isTTY) {
+    console.error('⚠️  このゲームはターミナルで実行してください');
+    process.exit(1);
+  }
+  stdin.setRawMode(true);
   stdin.resume();
   stdin.setEncoding('utf8');
   stdin.on('data', handler);
