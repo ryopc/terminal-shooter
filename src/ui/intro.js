@@ -1,7 +1,7 @@
 'use strict';
 
 /** ステージ導入ダイアログ（タイプライター風） */
-const { C } = require('../config');
+const { C, TOTAL_STAGES } = require('../config');
 const { stageData } = require('../story/stages');
 const { cls, w, centerDisp, printBox, padDisp } = require('./helpers');
 
@@ -15,7 +15,7 @@ function drawIntro(E) {
   cls();
   // ヘッダー
   w('\n');
-  w(centerDisp(C.gold + `= STAGE ${st.id} / 5 : ${st.title} =` + C.reset, 80) + '\n');
+  w(centerDisp(C.gold + `= STAGE ${st.id} / ${TOTAL_STAGES} : ${st.title} =` + C.reset, 80) + '\n');
   w(centerDisp(C.dim + st.code + C.reset, 80) + '\n\n');
 
   // 過去の台詞（それまで読んだページ）
