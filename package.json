@@ -22,7 +22,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ryotagtagtag-wq/terminal-shooter"
+    "url": "https://github.com/ryopc/terminal-shooter"
   },
   "files": [
     "index.js",

@@ -17,7 +17,7 @@
  *   [R] 部屋を作る / [1-9] 部屋に参加 / [C] API設定
  */
 const {
-  INIT_LIVES, TICK_MS, MAX_WEAPON, EXTRA_LIFE_SCORE, STAGE_CLEAR_LIFE, C,
+  INIT_LIVES, TICK_MS, MAX_WEAPON, EXTRA_LIFE_SCORE, STAGE_CLEAR_LIFE, MAX_LIVES, C,
 } = require('./config');
 const engine = require('./core/engine');
 const { fireWeapon, WEAPONS } = require('./core/weapons');
@@ -150,7 +150,7 @@ function applyRewards() {
   const st = STAGES[E.stage - 1];
   const rewards = { score: st.clearScore, life: STAGE_CLEAR_LIFE, weaponText: null };
   E.score += st.clearScore;
-  E.lives += STAGE_CLEAR_LIFE;
+  E.lives = Math.min(E.lives + STAGE_CLEAR_LIFE, MAX_LIVES);
   if (E.weapon < MAX_WEAPON) {
     E.weapon++;
     rewards.weaponText = `WEAPON → Lv${E.weapon} ${WEAPONS[E.weapon - 1].name} に進化！`;

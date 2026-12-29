@@ -1,6 +1,7 @@
 'use strict';
 
 /** メインメニュー / HOW TO PLAY */
+const pkg = require('../../package.json');
 const { C } = require('../config');
 const { WEAPONS } = require('../core/weapons');
 const { cls, w, centerDisp, drawTitle, hint, printBox, padDisp } = require('./helpers');
@@ -21,7 +22,7 @@ function drawMenu(E) {
   w(centerDisp(C.bold + '  [H]  HOW TO PLAY' + C.reset, 80) + '\n');
   w(centerDisp(C.bold + '  [Q]  QUIT' + C.reset, 80) + '\n');
   w('\n\n');
-  w(C.dim + centerDisp('NOVA v1.5.0  by game_ryo', 80) + C.reset + '\n');
+  w(C.dim + centerDisp(`NOVA v${pkg.version}  by game_ryo`, 80) + C.reset + '\n');
   w(C.dim + centerDisp('※ 全7ステージ + ボス戦  /  サバイバル・タイムアタックモード  /  武器進化・アイテム搭載  /  オンライン対戦（デュエル・協力）  /  大画面モード', 80) + C.reset + '\n');
 }
 

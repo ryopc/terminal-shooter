@@ -204,7 +204,7 @@ function bossFire(E, b) {
   if (b.pattern === 'aim') {
     let vx = (E.px - b.x) / 16;
     vx = Math.max(-0.7, Math.min(0.7, vx));
-    E.ebullets.push({ x: b.x, y: b.y + 1, vx: 0, vy: 0.5 });
+    E.ebullets.push({ x: b.x, y: b.y + 1, vx: vx, vy: 0.5 });
     E.ebullets.push({ x: b.x, y: b.y + 1, vx: vx - 0.4, vy: 0.42 });
     E.ebullets.push({ x: b.x, y: b.y + 1, vx: vx + 0.4, vy: 0.42 });
   } else {

@@ -5,7 +5,7 @@
  * グリッドを1文字単位で組み立て、1フレーム分をまとめて描画する。
  */
 const {
-  PLAYER, BULLET, EBULLET, EXPLODE, ENEMY_TYPES, INIT_LIVES, C,
+  PLAYER, BULLET, EBULLET, EXPLODE, ENEMY_TYPES, INIT_LIVES, MAX_LIVES, C,
   ITEM_CHARS, ITEM_COLORS, POWER_TICKS,
 } = require('../config');
 const { WEAPONS } = require('./weapons');
@@ -145,7 +145,7 @@ function renderGame(E) {
 
 // ── HUD ──
    const st = stageData(E);
-   const hearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, INIT_LIVES - Math.min(INIT_LIVES, E.lives)));
+   const hearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - Math.min(MAX_LIVES, E.lives)));
    const wname = WEAPONS[E.weapon - 1] ? WEAPONS[E.weapon - 1].name : '';
 let hud;
     if (E.netSide && net.N.started) {
@@ -153,7 +153,7 @@ let hud;
         // 従来の1v1対戦モード: 1P / 2P 双方を表示
         const p = net.N.peer;
         const ph = p && typeof p.lives === 'number'
-          ? '♥'.repeat(Math.max(0, p.lives)) + '♡'.repeat(Math.max(0, INIT_LIVES - Math.min(INIT_LIVES, p.lives)))
+          ? '♥'.repeat(Math.max(0, p.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - Math.min(MAX_LIVES, p.lives)))
           : '---';
         const psc = p && typeof p.score === 'number' ? String(p.score).padStart(6, '0') : '------';
         const tagL = E.netSide === 'L' ? '1P' : '2P';
@@ -163,23 +163,23 @@ let hud;
         // 協力モード: 両プレイヤーの情報を表示
         const p = net.N.peer; // 相手の情報
         const ph = p && typeof p.lives === 'number'
-          ? '♥'.repeat(Math.max(0, p.lives)) + '♡'.repeat(Math.max(0, INIT_LIVES - Math.min(INIT_LIVES, p.lives)))
+          ? '♥'.repeat(Math.max(0, p.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - Math.min(MAX_LIVES, p.lives)))
           : '---';
         const psc = p && typeof p.score === 'number' ? String(p.score).padStart(6, '0') : '------';
-        const myHearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, INIT_LIVES - Math.min(INIT_LIVES, E.lives)));
+        const myHearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - Math.min(MAX_LIVES, E.lives)));
         const myScore = String(E.score).padStart(6, '0');
         hud = ` 1P▲${myHearts} ${myScore}   2P▲${ph} ${psc}`;
       }
     } else if (E.mode === 'survival') {
       // サバイバルモード: 生存時間とベストタイムを表示
-      const hearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, INIT_LIVES - Math.min(INIT_LIVES, E.lives)));
+      const hearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - Math.min(MAX_LIVES, E.lives)));
       const wname = WEAPONS[E.weapon - 1] ? WEAPONS[E.weapon - 1].name : '';
       const survivalTimeStr = E.survivalTime.toFixed(1);
       const bestTimeStr = E.bestSurvivalTime.toFixed(1);
       hud = ` サバイバル  生存時間:${survivalTimeStr}s  ベスト:${bestTimeStr}s  SCORE:${String(E.score).padStart(6, '0')}  ${hearts}  WPN:Lv${E.weapon} ${wname}`;
     } else if (E.mode === 'timeattack') {
       // タイムアタックモード: 経過時間とステージ別タイムを表示
-      const hearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, INIT_LIVES - Math.min(INIT_LIVES, E.lives)));
+      const hearts = '♥'.repeat(Math.max(0, E.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - Math.min(MAX_LIVES, E.lives)));
       const wname = WEAPONS[E.weapon - 1] ? WEAPONS[E.weapon - 1].name : '';
       const elapsedTime = ((Date.now() - E.timeAttackStartTime) / 1000).toFixed(2);
       hud = ` タイムアタック  経過時間:${elapsedTime}s  SCORE:${String(E.score).padStart(6, '0')}  ${hearts}  ST:${E.stage}/${STAGES.length}  WPN:Lv${E.weapon} ${wname}`;
@@ -187,7 +187,7 @@ let hud;
       // 通常のストーリーモード
       hud = ` SCORE:${String(E.score).padStart(6, '0')}  ${hearts}  ST:${E.stage}/${STAGES.length}  WPN:Lv${E.weapon} ${wname}`;
     }
-   out += '\x1b[K' + hud.substring(0, E.width + 14) + C.reset + '\n';
+   out += '\x1b[K' + hud.substring(0, E.width) + C.reset + '\n';
 
   // パワー/オーバードライブ タイマー
   if (E.power > 0 || E.overdrive > 0) {
